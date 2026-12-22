@@ -878,6 +878,18 @@ button:hover {
   border: 1px solid #90c6ee;
   border-radius: 7px;
   box-shadow: 0 3px 12px #10365128;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.scene-label:hover {
+  z-index: 1;
+  color: #fff;
+  background: #164d7bf5;
+  border-color: #cbe7ff;
+  box-shadow: 0 4px 16px #0f4c8155;
 }
 .scene-label > span {
   font-family: HospitalDIN, sans-serif;
@@ -895,9 +907,19 @@ button:hover {
   border-color: #a0dfff;
   box-shadow: 0 0 12px #43bbff6b;
 }
+.scene-label.selected:hover {
+  background: linear-gradient(#2488ff, #1158cf);
+  border-color: #d6f1ff;
+  box-shadow: 0 0 16px #43bbff99;
+}
 .scene-label.emergency {
   background: #dc5e48e8;
   border-color: #ffd5c1;
+}
+.scene-label.emergency:hover {
+  background: #e66a54f5;
+  border-color: #ffe8dc;
+  box-shadow: 0 4px 16px #b83b2655;
 }
 .scene-label i {
   position: absolute;
@@ -926,9 +948,19 @@ button:hover {
 .floor-label {
   background: #195bd8e8;
 }
+.floor-label:hover {
+  background: #2368ecf5;
+  border-color: #cbe7ff;
+  box-shadow: 0 4px 16px #144bb855;
+}
 .floor-label.active {
   background: #0064ff;
   box-shadow: 0 0 14px #208cff88;
+}
+.floor-label.active:hover {
+  background: #1873ff;
+  border-color: #d6f1ff;
+  box-shadow: 0 0 18px #208cffaa;
 }
 
 .floor-context {
@@ -1128,6 +1160,11 @@ button:hover {
   border-radius: 8px;
   margin-top: 15px;
   font-size: 13px;
+}
+.primary-button:hover {
+  background: var(--blue);
+  filter: brightness(1.08);
+  box-shadow: 0 4px 12px #1462ff40;
 }
 .dialog-backdrop {
   position: absolute;
