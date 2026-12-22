@@ -16,7 +16,7 @@ import { SceneLoading, type LoadingPhase } from '../components/SceneLoading';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { regions, type RegionId } from '../data/model';
-import type { Manifest, SceneProps, SceneHandle, SceneMode } from './types';
+import type { Manifest, PerformanceSample, SceneProps, SceneHandle, SceneMode } from './types';
 import { createCameraController } from './camera';
 import { createLighting } from './lighting';
 import { createFloorController } from './floors';
