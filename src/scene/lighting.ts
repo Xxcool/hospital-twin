@@ -69,9 +69,11 @@ export function createLighting(
     floorWall: ['#e9e4d4', '#b0bdc6'],
     floorSeat: ['#4886ad', '#396a97'],
   };
+  const smoothedGeometries = new Set<THREE.BufferGeometry>();
   let lastTheme = '';
   return {
     prepareMesh(o: THREE.Mesh) {
+      if (o.userData.batchedSource) return;
       lastTheme = '';
       o.castShadow = true;
       o.receiveShadow = true;
@@ -98,7 +100,10 @@ export function createLighting(
       }
       if (m.name.includes('leaf')) {
         m.flatShading = false;
-        o.geometry.computeVertexNormals();
+        if (!smoothedGeometries.has(o.geometry)) {
+          smoothedGeometries.add(o.geometry);
+          o.geometry.computeVertexNormals();
+        }
       }
       if (
         (m.name.replace('_surface', '').endsWith('glass') || m.name.includes('warmGlass')) &&
@@ -146,7 +151,7 @@ export function createLighting(
           m.emissiveIntensity = state.floorId === p.floor ? 1.8 : 0.35;
         }
       }
-      renderer.toneMappingExposure = p.night ? 0.95 : 0.95;
+      renderer.toneMappingExposure = 0.95;
       scene.environmentIntensity = p.night ? 0.28 : 0.42;
       sky.intensity = p.night ? 0.65 : 0.9;
       key.intensity = p.night ? 1.15 : 2.4;
@@ -161,6 +166,7 @@ export function createLighting(
     },
     dispose() {
       materialStates.clear();
+      smoothedGeometries.clear();
       key.shadow.dispose();
       envTarget.dispose();
       composer.passes.forEach((pass) => pass.dispose());

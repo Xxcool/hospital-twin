@@ -60,6 +60,7 @@ export function createAmbientController(model: THREE.Group, config: Manifest['am
     model.add(mesh);
     sources.forEach((source) => {
       source.visible = false;
+      source.userData.batchedSource = true;
     });
     batches.set(key, { sources, mesh });
   });

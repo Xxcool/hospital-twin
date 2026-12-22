@@ -201,11 +201,11 @@ export const CampusScene = forwardRef<SceneHandle, SceneProps>(function CampusSc
         setPhase('scene');
         manifest = data;
         model = gltf.scene;
+        ambientController = createAmbientController(model, data.ambientLife);
         model.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return;
           lighting.prepareMesh(o);
         });
-        ambientController = createAmbientController(model, data.ambientLife);
         floorController = createFloorController(model, data);
         for (const id of [...regions.map((r) => r.id), 'floor_f1', 'floor_f2']) {
           const node = model.getObjectByName(`anchor_${id}`);
@@ -242,6 +242,9 @@ export const CampusScene = forwardRef<SceneHandle, SceneProps>(function CampusSc
       sampleStart = last,
       frames = 0;
     let frameTimes: number[] = [];
+    let lastSample: PerformanceSample | null = null;
+    let wasTrackingPerformance = false;
+    let lastAzimuth = Number.NaN;
 
     const tick = (now: number) => {
       if (!alive) return;
@@ -263,7 +266,7 @@ export const CampusScene = forwardRef<SceneHandle, SceneProps>(function CampusSc
       const changedLayout = lastLayout !== layoutKey;
       lastLayout = layoutKey;
       if (manifest && controls && model) {
-        floorController?.update(p);
+        floorController?.update(p, dt);
         if (changedMode) {
           controls.autoRotate = p.mode === 'rotate';
           if (p.mode === 'tour') {
@@ -296,6 +299,13 @@ export const CampusScene = forwardRef<SceneHandle, SceneProps>(function CampusSc
       ambientController?.update(Math.min(dt, 50) / 1000);
       cameraController.update(dt);
       controls?.update(Math.min(dt, 50) / 1000);
+      if (controls && p.onAzimuth) {
+        const azimuth = controls.getAzimuthalAngle();
+        if (Number.isNaN(lastAzimuth) || Math.abs(azimuth - lastAzimuth) > 0.002) {
+          lastAzimuth = azimuth;
+          p.onAzimuth(azimuth);
+        }
+      }
       lighting.update(p);
       lighting.render();
       // 模型完成首帧渲染后再撤下遮罩，不用计时器伪造就绪。
@@ -308,9 +318,12 @@ export const CampusScene = forwardRef<SceneHandle, SceneProps>(function CampusSc
         frameTimes.push(dt);
         frames++;
       }
+      const tracking = p.trackPerformance !== false;
+      if (tracking && !wasTrackingPerformance && lastSample) p.onPerformance(lastSample);
+      wasTrackingPerformance = tracking;
       if (model && now - sampleStart > 1500 && frames > 10) {
         const sorted = [...frameTimes].sort((a, b) => a - b);
-        p.onPerformance({
+        lastSample = {
           fps: Math.round((frames * 1000) / (now - sampleStart)),
           p95: Number(sorted[Math.floor(sorted.length * 0.95)].toFixed(1)),
           calls: renderer.info.render.calls,
@@ -319,7 +332,8 @@ export const CampusScene = forwardRef<SceneHandle, SceneProps>(function CampusSc
           textures: renderer.info.memory.textures,
           loadMs: Math.round(loadMs),
           dpr,
-        });
+        };
+        if (tracking) p.onPerformance(lastSample);
         frameTimes = [];
         frames = 0;
         sampleStart = now;
@@ -338,6 +352,7 @@ export const CampusScene = forwardRef<SceneHandle, SceneProps>(function CampusSc
       ownerDocument.removeEventListener('pointercancel', gesture.cancel);
       window.removeEventListener('blur', gesture.clear);
       gesture.clear();
+      labelController?.dispose();
       if (model) disposeModel(model);
       lighting.dispose();
       renderer.dispose();

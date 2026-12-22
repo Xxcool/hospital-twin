@@ -54,4 +54,6 @@ export interface SceneProps {
   onManualNavigation: () => void;
   onPerformance: (sample: PerformanceSample) => void;
   onFloorSelect: (id: 'f1' | 'f2') => void;
+  trackPerformance?: boolean;
+  onAzimuth?: (radians: number) => void;
 }

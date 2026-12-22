@@ -16,7 +16,7 @@ export function createFloorController(model: THREE.Group, manifest: Manifest) {
   return {
     root,
     groups,
-    update(p: SceneProps) {
+    update(p: SceneProps, dt: number) {
       const state = `${p.mode}/${p.zone}/${p.floor}`;
       if (state !== lastState) {
         root.visible = p.mode === 'floor';
@@ -34,14 +34,15 @@ export function createFloorController(model: THREE.Group, manifest: Manifest) {
         lastState = state;
       }
       if (p.mode !== 'floor') return;
+      const alpha = 1 - Math.exp(-Math.max(0, Math.min(dt, 50)) / 180);
       for (const [id, group] of groups) {
         group.visible = !p.zone || id === p.floor;
         group.position.y = THREE.MathUtils.lerp(
           group.position.y,
           manifest.floors.explode[id],
-          0.09,
+          alpha,
         );
-        group.position.z = THREE.MathUtils.lerp(group.position.z, -manifest.floors.back[id], 0.09);
+        group.position.z = THREE.MathUtils.lerp(group.position.z, -manifest.floors.back[id], alpha);
       }
     },
   };

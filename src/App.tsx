@@ -1,7 +1,7 @@
 // 已确认日夜与楼层v2的整屏入口；统一管理区域、回放时段与场景操作。
 import { getViewportLayout } from './layout';
 import { isNightTime } from './scene/time';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CampusScene,
   type PerformanceSample,
@@ -68,6 +68,10 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
   const scene = useRef<SceneHandle>(null);
+  const compassRef = useRef<SVGSVGElement>(null);
+  const handleAzimuth = useCallback((radians: number) => {
+    if (compassRef.current) compassRef.current.style.transform = `rotate(${radians}rad)`;
+  }, []);
   const frame = useMemo(() => getFrame(period), [period]);
   const region = regions.find((r) => r.id === selected);
   const regional = isServiceRegion(selected) ? frame[selected] : null;
@@ -185,6 +189,8 @@ export default function App() {
           }}
           onFloorSelect={setFloor}
           onPerformance={setPerformanceSample}
+          trackPerformance={showPerformance}
+          onAzimuth={handleAzimuth}
         />
       </section>
 
@@ -532,7 +538,7 @@ export default function App() {
         )}
         <div className="scene-tools">
           <span className="compass glass" aria-label="北向指示">
-            <svg viewBox="0 0 24 48" aria-hidden="true">
+            <svg ref={compassRef} viewBox="0 0 24 48" aria-hidden="true">
               <path d="M12 2 20 24H4Z" fill="#ff5138" />
               <path d="M4 24h16L12 46Z" fill="#1765ff" />
               <path d="M12 2v44l8-22Z" fill="#fff" opacity=".18" />
